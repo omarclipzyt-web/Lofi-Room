@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ember Room</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+html, body {
+  margin: 0;
+  height: 100%;
+  background: radial-gradient(circle at top, #2a003d, #000);
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+  user-select: none;
+}
+
+#emberUI {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #d8b4ff;
+  font-size: 22px;
+  text-shadow: 0 0 10px #a855f7;
+}
+
+#roomText {
+  position: fixed;
+  bottom: 20px;
+  width: 100%;
+  text-align: center;
+  color: #888;
+  font-size: 14px;
+}
+
+#shop {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  background: rgba(20,0,40,0.85);
+  padding: 12px;
+  border-radius: 12px;
+  color: white;
+  font-size: 14px;
+  max-width: 220px;
+}
+
+.shopItem {
+  margin-top: 8px;
+}
+
+.shopItem button {
+  margin-top: 6px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  background: #a855f7;
+  color: white;
+  cursor: pointer;
+}
+
+.owned {
+  background: black !important;
+  color: gray !important;
+  cursor: default;
+}
+
+#beanbag, #bed, #blanket {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+}
+
+#beanbag {
+  bottom: 120px;
+  width: 120px;
+  height: 60px;
+  background: radial-gradient(circle, #b66bff, #5a189a);
+  border-radius: 50%;
+  box-shadow: 0 0 25px #a855f7;
+}
+
+#bed {
+  bottom: 200px;
+  width: 160px;
+  height: 80px;
+  background: linear-gradient(135deg, #9d4edd, #5a189a);
+  border-radius: 20px;
+  box-shadow: 0 0 30px #c77dff;
+}
+
+#blanket {
+  bottom: 90px;
+  width: 140px;
+  height: 40px;
+  background: linear-gradient(135deg, #c77dff, #7b2cbf);
+  border-radius: 20px;
+  box-shadow: 0 0 25px #c77dff;
+}
+
+#leaveBtn {
+  position: fixed;
+  bottom: 300px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border: none;
+  border-radius: 20px;
+  background: #ff4d6d;
+  color: white;
+  display: none;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div id="emberUI">🔥 Ember: <span id="emberCount">0</span></div>
+<div id="roomText">A calm purple room filled with cozy warmth</div>
+
+<div id="shop">
+  🛒 Ember Shop
+
+  <div class="shopItem">
+    Beanbag — 10 Ember<br>
+    <button id="buyBeanbag">Buy</button>
+  </div>
+
+  <div class="shopItem">
+    Bed — 25 Ember<br>
+    <button id="buyBed">Buy</button>
+  </div>
+
+  <div class="shopItem">
+    Blanket — 35 Ember<br>
+    <button id="buyBlanket">Buy</button>
+  </div>
+
+  <div class="shopItem">
+    Phone — 50 Ember<br>
+    <button id="buyPhone">Buy</button>
+  </div>
+</div>
+
+<div id="beanbag"></div>
+<div id="bed"></div>
+<div id="blanket"></div>
+<button id="leaveBtn">Leave</button>
+
+<script>
+let ember = 0;
+
+let beanbagBought = false;
+let bedBought = false;
+let blanketBought = false;
+let phoneBought = false;
+
+let sittingBeanbag = false;
+let lyingBed = false;
+let usingBlanket = false;
+
+const emberCount = document.getElementById("emberCount");
+
+function popup(text) {
+  const el = document.createElement("div");
+  el.innerText = text;
+  el.style.position = "fixed";
+  el.style.bottom = "140px";
+  el.style.left = "50%";
+  el.style.transform = "translateX(-50%)";
+  el.style.color = "#c77dff";
+  el.style.fontSize = "18px";
+  el.style.textShadow = "0 0 12px #a855f7";
+  el.style.transition = "all 1s ease";
+  document.body.appendChild(el);
+
+  setTimeout(() => {
+    el.style.opacity = "0";
+    el.style.bottom = "170px";
+  }, 1000);
+
+  setTimeout(() => el.remove(), 2000);
+}
+
+/* 🔥 EMBER TICK */
+setInterval(() => {
+  if (phoneBought) {
+    ember += 5;
+    popup("+5 Ember (God Of Coziness)");
+  }
+  else if (usingBlanket && blanketBought) {
+    ember += 4;
+    popup("+4 Ember (Master Of Coziness)");
+  }
+  else if (lyingBed && bedBought) {
+    ember += 3;
+    popup("+3 Ember (Ultra Cozy)");
+  }
+  else if (sittingBeanbag && beanbagBought) {
+    ember += 2;
+    popup("+2 Ember (Extra Cozy)");
+  }
+  else {
+    ember += 1;
+    popup("+1 Ember (Relaxing)");
+  }
+  emberCount.innerText = ember;
+}, 5000);
+
+/* 🛒 BUY LOGIC */
+function buy(cost, check, btn, success) {
+  if (check()) return;
+  if (ember < cost) {
+    popup("Not enough Ember");
+    return;
+  }
+  ember -= cost;
+  emberCount.innerText = ember;
+  success();
+  btn.textContent = "Owned";
+  btn.classList.add("owned");
+  popup("Purchased 🌌");
+}
+
+buyBeanbag.onclick = () => buy(10, () => beanbagBought, buyBeanbag, () => {
+  beanbagBought = true;
+  document.getElementById("beanbag").style.display = "block";
+});
+
+buyBed.onclick = () => buy(25, () => bedBought, buyBed, () => {
+  bedBought = true;
+  document.getElementById("bed").style.display = "block";
+});
+
+buyBlanket.onclick = () => buy(35, () => blanketBought, buyBlanket, () => {
+  blanketBought = true;
+  document.getElementById("blanket").style.display = "block";
+});
+
+buyPhone.onclick = () => {
+  if (phoneBought) return;
+  if (ember < 50) {
+    popup("Not enough Ember");
+    return;
+  }
+  ember -= 50;
+  emberCount.innerText = ember;
+  phoneBought = true;
+
+  document.getElementById("shop").innerHTML =
+    "✨ You are the God Of Coziness ✨";
+
+  popup("🌌 You have mastered comfort itself.\nThere is nothing left to buy.\nOnly peace. 🌌");
+};
+
+/* 🪑 INTERACTIONS */
+document.getElementById("beanbag").onclick = () => {
+  if (!beanbagBought) return;
+  sittingBeanbag = true;
+  lyingBed = false;
+  usingBlanket = false;
+  document.getElementById("leaveBtn").style.display = "block";
+  popup("(sat on beanbag)");
+};
+
+document.getElementById("bed").onclick = () => {
+  if (!bedBought) return;
+  lyingBed = true;
+  sittingBeanbag = false;
+  usingBlanket = false;
+  document.getElementById("leaveBtn").style.display = "block";
+  popup("(lying on bed)");
+};
+
+document.getElementById("blanket").onclick = () => {
+  if (!blanketBought) return;
+  usingBlanket = true;
+  sittingBeanbag = false;
+  lyingBed = false;
+  document.getElementById("leaveBtn").style.display = "block";
+  popup("(wrapped in blanket)");
+};
+
+document.getElementById("leaveBtn").onclick = () => {
+  sittingBeanbag = false;
+  lyingBed = false;
+  usingBlanket = false;
+  document.getElementById("leaveBtn").style.display = "none";
+  popup("(got up)");
+};
+</script>
+
+</body>
+  </html>
